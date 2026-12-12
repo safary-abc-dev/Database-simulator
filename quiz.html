@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون جامع دیتابیس | آکادمی دیتابیس</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0f172a; --bg-card: #1e293b; --text-main: #f8fafc;
+            --text-muted: #94a3b8; --neon-blue: #06b6d4; --neon-gold: #fbbf24; --neon-green: #10b981; --neon-red: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Vazirmatn', sans-serif; background-color: var(--bg-dark); color: var(--text-main); line-height: 1.8; }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 40px; background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05); flex-wrap: wrap; gap: 10px;
+        }
+        .navbar .logo { font-size: 1.5rem; font-weight: 800; color: var(--neon-blue); text-decoration: none; }
+        .navbar ul { display: flex; list-style: none; gap: 20px; flex-wrap: wrap; }
+        .navbar a { color: var(--text-muted); text-decoration: none; transition: 0.3s; }
+        .navbar a:hover, .navbar a.active { color: var(--neon-blue); }
+
+        .quiz-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; background: var(--bg-card); padding: 20px 30px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); }
+        .timer { color: var(--neon-gold); font-size: 1.2rem; font-weight: bold; }
+
+        .progress-bar { width: 100%; height: 8px; background: #1e293b; border-radius: 4px; margin-bottom: 30px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--neon-blue); width: 0%; transition: 0.3s; }
+
+        .question-card { background: var(--bg-card); padding: 30px; border-radius: 16px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); display: none; }
+        .question-card.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .question-text { font-size: 1.2rem; margin-bottom: 20px; color: #fff; }
+        .options-grid { display: grid; gap: 15px; }
+        .option { background: #0f172a; padding: 15px 20px; border-radius: 10px; cursor: pointer; border: 1px solid #334155; transition: 0.2s; display: flex; align-items: center; }
+        .option:hover { border-color: var(--neon-blue); background: rgba(6, 182, 212, 0.1); }
+        .option input { margin-left: 15px; accent-color: var(--neon-blue); transform: scale(1.2); }
+        .option.correct { border-color: var(--neon-green); background: rgba(16, 185, 129, 0.1); }
+        .option.wrong { border-color: var(--neon-red); background: rgba(239, 68, 68, 0.1); }
+
+        .btn-container { display: flex; justify-content: space-between; margin-top: 30px; }
+        .btn { padding: 12px 30px; border: none; border-radius: 8px; font-family: inherit; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-next { background: var(--neon-blue); color: #000; }
+        .btn-next:disabled { background: #475569; cursor: not-allowed; }
+        .btn-finish { background: var(--neon-green); color: #000; display: none;}
+
+        .result-card { background: var(--bg-card); padding: 40px; border-radius: 16px; text-align: center; display: none; border: 2px solid var(--neon-gold); margin-bottom: 30px;}
+        .result-card h2 { font-size: 2rem; color: var(--neon-gold); margin-bottom: 20px; }
+        .result-score { font-size: 3rem; font-weight: bold; color: var(--neon-blue); margin-bottom: 10px; }
+        .result-text { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 30px; }
+        
+        /* بخش جدید پاسخ‌های تشریحی */
+        .review-section { display: none; background: var(--bg-card); padding: 30px; border-radius: 16px; border: 1px solid #334155; }
+        .review-section h3 { color: var(--neon-blue); margin-bottom: 20px; text-align: center; font-size: 1.5rem;}
+        .review-item { background: #0f172a; padding: 20px; border-radius: 10px; margin-bottom: 15px; border-right: 4px solid var(--neon-gold); }
+        .review-item p { margin-bottom: 10px; color: var(--text-main); }
+        .review-item .ans { color: var(--neon-green); font-weight: bold; }
+        .review-item .exp { color: var(--text-muted); font-size: 0.95rem; font-style: italic; margin-top: 10px; border-top: 1px dashed #333; padding-top: 10px; }
+
+        footer { text-align: center; padding: 20px; background: #0f172a; color: var(--text-muted); border-top: 1px solid #1e293b; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">🎓 آکادمی دیتابیس</a>
+        <ul>
+            <li><a href="index.html">خانه</a></li>
+            <li><a href="library.html">کتابخانه</a></li>
+            <li><a href="sandbox.html">محیط تمرین</a></li>
+            <li><a href="quiz.html" class="active">آزمون</a></li>
+            <li><a href="guide.html">راهنما</a></li>
+        </ul>
+    </nav>
+
+    <div class="quiz-container">
+        <div class="quiz-header" id="quizHeader">
+            <div>سوال <span id="qNumber">1</span> از 10</div>
+            <div class="timer"><i class="fa-solid fa-stopwatch"></i><span id="timeDisplay">05:00</span></div>
+        </div>
+        <div class="progress-bar" id="progressContainer"><div class="progress-fill" id="progressFill"></div></div>
+
+        <div id="questionsWrapper"></div>
+
+        <div class="btn-container">
+            <button class="btn btn-next" id="btnNext" disabled>سوال بعدی <i class="fa-solid fa-arrow-left"></i></button>
+            <button class="btn btn-finish" id="btnFinish">مشاهده نتیجه</button>
+        </div>
+
+        <!-- کارت نتیجه -->
+        <div class="result-card" id="resultCard">
+            <h2>نتیجه آزمون شما</h2>
+            <div class="result-score" id="finalScore">0 / 10</div>
+            <p class="result-text" id="resultMessage"></p>
+            <a href="quiz.html" class="btn btn-next" style="text-decoration:none; display:inline-block; margin-top:20px;">آزمون مجدد</a>
+        </div>
+
+        <!-- بخش جدید: پاسخ‌های تشریحی -->
+        <div class="review-section" id="reviewSection">
+            <h3>مرور و پاسخ‌های تشریحی</h3>
+            <div id="reviewContent"></div>
+        </div>
+    </div>
+
+    <footer>طراحی و توسعه: ابوالفضل صفری | هنرستان سامان</footer>
+
+    <script>
+        // دیتای سوالات به همراه توضیح (exp)
+        const quizData = [
+            { q: "کدام دستور برای ساخت یک جدول جدید در دیتابیس استفاده می‌شود؟", options: ["CREATE TABLE", "INSERT INTO", "SELECT", "UPDATE"], answer: 0, exp: "دستور CREATE TABLE برای تعریف ساختار یک جدول جدید و ستون‌های آن استفاده می‌شود." },
+            { q: "کدام کلید برای شناسایی یکتای هر رکورد در جدول استفاده می‌شود؟", options: ["Foreign Key", "Primary Key", "Unique Key", "Super Key"], answer: 1, exp: "کلید اصلی (Primary Key) تضمین می‌کند که مقدار آن ستون در هیچ ردیف دیگری تکرار نشود (مثل کد ملی)." },
+            { q: "اگر بخواهیم یک رکورد جدید به جدول اضافه کنیم، از چه دستوری استفاده می‌کنیم؟", options: ["SELECT", "DELETE", "INSERT INTO", "UPDATE"], answer: 2, exp: "دستور INSERT INTO برای درج ردیف‌های جدید داده در یک جدول به کار می‌رود." },
+            { q: "کدام نوع داده برای ذخیره متن کوتاه (مثل نام) مناسب است؟", options: ["INT", "VARCHAR", "DATE", "TEXT"], answer: 1, exp: "VARCHAR برای ذخیره رشته‌های متنی با طول متغیر استفاده می‌شود و برای نام‌ها مناسب است." },
+            { q: "دستور UPDATE برای چه کاری استفاده می‌شود؟", options: ["حذف داده‌ها", "ویرایش داده‌های موجود", "ساخت جدول", "مشاهده داده‌ها"], answer: 1, exp: "UPDATE برای تغییر یا اصلاح مقادیر موجود در ردیف‌های یک جدول استفاده می‌شود." },
+            { q: "برای حذف یک جدول به طور کامل، از چه دستوری استفاده می‌شود؟", options: ["DELETE TABLE", "DROP TABLE", "REMOVE TABLE", "ALTER TABLE"], answer: 1, exp: "DROP TABLE کل ساختار جدول و تمام داده‌های درون آن را برای همیشه حذف می‌کند." },
+            { q: "کدام دستور برای مشاهده تمام رکوردهای یک جدول استفاده می‌شود؟", options: ["SELECT * FROM table", "VIEW table", "SHOW table", "GET table"], answer: 0, exp: "ستاره (*) در SELECT به معنای انتخاب تمام ستون‌ها است." },
+            { q: "کلید خارجی (Foreign Key) چه کاری انجام می‌دهد؟", options: ["یک رکورد را منحصر به فرد می‌کند", "جدول‌ها را به هم متصل می‌کند", "داده‌ها را رمزنگاری می‌کند", "سرعت سایت را بالا می‌برد"], answer: 1, exp: "کلید خارجی یک ارتباط منطقی بین دو جدول برقرار می‌کند و از داده‌های یتیم جلوگیری می‌کند." },
+            { q: "در ارتباط یک‌به‌چند (1:N)، کلید خارجی کجا قرار می‌گیرد؟", options: ["در جدول طرف 1", "در جدول طرف N", "در یک جدول واسط جدید", "در هر دو جدول"], answer: 1, exp: "مثلاً یک مدرسه چند معلم دارد. کد مدرسه (کلید خارجی) در جدول معلم‌ها (طرف N) قرار می‌گیرد." },
+            { q: "کدام گزینه یک سیستم مدیریت پایگاه داده (DBMS) است؟", options: ["HTML", "MySQL", "CSS", "JS"], answer: 1, exp: "MySQL یک نرم‌افزار DBMS است که برای مدیریت دیتابیس‌های رابطه‌ای استفاده می‌شود." }
+        ];
+
+        let currentQuestion = 0, score = 0, timerInterval, timeLeft = 300;
+        const questionsWrapper = document.getElementById('questionsWrapper');
+        const btnNext = document.getElementById('btnNext');
+        const btnFinish = document.getElementById('btnFinish');
+
+        function initQuiz() {
+            quizData.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = `question-card ${index === 0 ? 'active' : ''}`;
+                card.id = `q-card-${index}`;
+                let optionsHtml = '';
+                item.options.forEach((opt, i) => {
+                    optionsHtml += `<label class="option" id="opt-${index}-${i}"><input type="radio" name="q${index}" value="${i}" onchange="enableNext(${index})"> ${opt}</label>`;
+                });
+                card.innerHTML = `<div class="question-text">${index + 1}. ${item.q}</div><div class="options-grid">${optionsHtml}</div>`;
+                questionsWrapper.appendChild(card);
+            });
+            startTimer();
+            updateProgress();
+        }
+
+        function enableNext(index) {
+            if (index === currentQuestion) {
+                btnNext.disabled = false;
+                if (index === quizData.length - 1) {
+                    btnNext.style.display = 'none';
+                    btnFinish.style.display = 'block';
+                }
+            }
+        }
+
+        btnNext.addEventListener('click', () => {
+            checkAnswer(currentQuestion);
+            document.getElementById(`q-card-${currentQuestion}`).classList.remove('active');
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                document.getElementById(`q-card-${currentQuestion}`).classList.add('active');
+                document.getElementById('qNumber').innerText = currentQuestion + 1;
+                btnNext.disabled = true;
+                updateProgress();
+            }
+        });
+
+        btnFinish.addEventListener('click', () => { checkAnswer(currentQuestion); finishQuiz(); });
+
+        function checkAnswer(qIndex) {
+            const selected = document.querySelector(`input[name="q${qIndex}"]:checked`);
+            if (!selected) return;
+            const selectedValue = parseInt(selected.value);
+            const correctAnswer = quizData[qIndex].answer;
+            
+            const inputs = document.getElementById(`q-card-${qIndex}`).querySelectorAll('input');
+            inputs.forEach(inp => inp.disabled = true);
+
+            document.getElementById(`opt-${qIndex}-${correctAnswer}`).classList.add('correct');
+            if (selectedValue !== correctAnswer) {
+                document.getElementById(`opt-${qIndex}-${selectedValue}`).classList.add('wrong');
+            } else {
+                score++;
+            }
+        }
+
+        function updateProgress() {
+            const percent = (currentQuestion / quizData.length) * 100;
+            document.getElementById('progressFill').style.width = `${percent}%`;
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                document.getElementById('timeDisplay').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                if (timeLeft <= 0) { clearInterval(timerInterval); alert("زمان به پایان رسید!"); finishQuiz(); }
+            }, 1000);
+        }
+
+        function finishQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('questionsWrapper').style.display = 'none';
+            document.getElementById('quizHeader').style.display = 'none';
+            document.getElementById('progressContainer').style.display = 'none';
+            btnNext.style.display = 'none';
+            btnFinish.style.display = 'none';
+
+            // نمایش نتیجه
+            const resultCard = document.getElementById('resultCard');
+            resultCard.style.display = 'block';
+            document.getElementById('finalScore').innerText = `${score} / ${quizData.length}`;
+
+            const msg = document.getElementById('resultMessage');
+            if (score === quizData.length) msg.innerText = "عالی بود! شما یک استاد دیتابیس هستید. 🏆";
+            else if (score >= 7) msg.innerText = "خیلی خوب بود! فقط کمی مطالعه بیشتر نیاز دارید. 👏";
+            else if (score >= 5) msg.innerText = "قابل قبول است، اما باید روی مباحث کتابخانه تمرکز بیشتری کنید. 📚";
+            else msg.innerText = "نیاز به تلاش بیشتر دارید. پاسخ‌های تشریحی زیر را با دقت بخوانید. 💪";
+
+            // ساخت بخش پاسخ‌های تشریحی (قابلیت جدید)
+            const reviewSection = document.getElementById('reviewSection');
+            const reviewContent = document.getElementById('reviewContent');
+            reviewSection.style.display = 'block';
+            
+            let html = '';
+            quizData.forEach((item, index) => {
+                let correctOpt = item.options[item.answer];
+                html += `
+                    <div class="review-item">
+                        <p><strong>سوال ${index+1}:</strong> ${item.q}</p>
+                        <p class="ans">پاسخ صحیح: ${correctOpt}</p>
+                        <p class="exp"><strong>توضیح:</strong> ${item.exp}</p>
+                    </div>
+                `;
+            });
+            reviewContent.innerHTML = html;
+        }
+
+        initQuiz();
+    </script>
+</body>
+</html>

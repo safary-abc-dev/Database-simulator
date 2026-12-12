@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آکادمی دیتابیس | خانه</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --neon-blue: #06b6d4;
+            --neon-purple: #8b5cf6;
+            --neon-gold: #fbbf24;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Vazirmatn', sans-serif; background-color: var(--bg-dark); color: var(--text-main); line-height: 1.8; overflow-x: hidden; }
+
+        /* منوی بالا */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 40px; background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .navbar .logo { font-size: 1.5rem; font-weight: 800; color: var(--neon-blue); text-decoration: none; }
+        .navbar ul { display: flex; list-style: none; gap: 20px; }
+        .navbar a { color: var(--text-muted); text-decoration: none; transition: 0.3s; }
+        .navbar a:hover, .navbar a.active { color: var(--neon-blue); }
+
+        /* هدر بنر (بدون عکس) */
+        .hero {
+            position: relative; text-align: center; padding: 100px 20px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #06b6d4 100%);
+            border-bottom: 2px solid rgba(6, 182, 212, 0.3);
+        }
+        .hero-content { position: relative; z-index: 2; }
+        .hero h1 {
+            font-size: 3rem; font-weight: 800; margin-bottom: 15px;
+            background: linear-gradient(90deg, #fff, var(--neon-gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 20px rgba(6, 182, 212, 0.3);
+        }
+        .hero p { font-size: 1.2rem; color: #cbd5e1; max-width: 700px; margin: 0 auto; }
+
+        /* کارت‌های داشبورد */
+        .dashboard-cards {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px; padding: 60px 40px; max-width: 1200px; margin: 0 auto;
+        }
+        .dash-card {
+            background-color: var(--bg-card); border-radius: 16px; padding: 40px 30px;
+            text-align: center; border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.4s ease; text-decoration: none; color: var(--text-main);
+            display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden;
+        }
+        .dash-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-gold));
+            transform: scaleX(0); transition: 0.4s; transform-origin: right;
+        }
+        .dash-card:hover::before { transform: scaleX(1); }
+        .dash-card:hover { transform: translateY(-10px); border-color: rgba(6, 182, 212, 0.3); box-shadow: 0 15px 40px rgba(6, 182, 212, 0.15); }
+        .dash-card .icon { font-size: 3.5rem; margin-bottom: 20px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.1)); }
+        .dash-card h2 { color: var(--neon-gold); margin-bottom: 15px; font-size: 1.5rem; }
+        .dash-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">🎓 آکادمی دیتابیس</a>
+        <ul>
+            <li><a href="index.html" class="active">خانه</a></li>
+            <li><a href="library.html">کتابخانه</a></li>
+            <li><a href="sandbox.html">محیط تمرین</a></li>
+            <li><a href="glossary.html">فرهنگ لغت</a></li>
+            <li><a href="quiz.html">آزمون</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>داده‌ها، قدرتِ آینده‌ی تو هستند</h1>
+            <p>داده‌ها، زبان آینده هستند؛ اینجا یاد می‌گیری چطور با آن‌ها حرف بزنی
+
+</p>
+        </div>
+    </header>
+
+    <main class="dashboard-cards">
+        <a href="library.html" class="dash-card">
+            <div class="icon">📚</div>
+            <h2>کتابخانه جامع</h2>
+            <p>مفاهیم پایه تا پیشرفته، از DBMS تا ایندکس‌ها به صورت تشریحی با مثال‌های واقعی.</p>
+        </a>
+        <a href="sandbox.html" class="dash-card">
+            <div class="icon">💻</div>
+            <h2>محیط تمرین (phpMyAdmin)</h2>
+            <p>کدهای SQL خودت را در یک محیط شبیه‌سازی‌شده و حرفه‌ای بنویس و نتیجه را آنی ببین.</p>
+        </a>
+        <a href="glossary.html" class="dash-card">
+            <div class="icon">🔤</div>
+            <h2>فرهنگ لغت تخصصی</h2>
+            <p>دیکشنری جامع اصطلاحات دیتابیس برای مرور سریع و به خاطر سپردن مفاهیم کلیدی.</p>
+        </a>
+                <!-- کارت آزمون -->
+        <a href="quiz.html" class="dash-card">
+            <div class="icon">📝</div>
+            <h2>آزمون سنجش دانش</h2>
+            <p>با شرکت در آزمون تعاملی، میزان یادگیری خودت را از مباحث دیتابیس بسنج و نمره بگیر.</p>
+        </a>
+        </a>
+        <!-- کارت راهنما -->
+<a href="guide.html" class="dash-card">
+    <div class="icon">📖</div>
+    <h2>راهنمای استفاده</h2>
+    <p>آموزش گام‌به‌گام کار با شبیه‌ساز و محیط دیتابیس برای دانش‌آموزان.</p>
+</a>
+    </main>
+    <footer style="text-align: center; padding: 20px; background: #0f172a; color: #94a3b8; border-top: 1px solid #1e293b; margin-top: auto;">
+    طراحی و توسعه: ابوالفضل صفری | هنرستان سامان
+</footer>
+</body>
+</html>

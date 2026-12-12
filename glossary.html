@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فرهنگ لغت تخصصی | آکادمی دیتابیس</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-dark: #0f172a; --bg-card: #1e293b; --text-main: #f8fafc;
+            --text-muted: #94a3b8; --neon-blue: #06b6d4; --neon-gold: #fbbf24;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Vazirmatn', sans-serif; background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column;}
+
+        /* نویگیشن */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 40px; background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.05); flex-wrap: wrap;
+        }
+        .navbar .logo { font-size: 1.5rem; font-weight: 800; color: var(--neon-blue); text-decoration: none; }
+        .navbar ul { display: flex; list-style: none; gap: 20px; flex-wrap: wrap;}
+        .navbar a { color: var(--text-muted); text-decoration: none; transition: 0.3s; font-size: 0.95rem;}
+        .navbar a:hover, .navbar a.active { color: var(--neon-blue); }
+
+        /* هدر */
+        .page-header { text-align: center; padding: 50px 20px; background: linear-gradient(135deg, #0f172a, #1e1b4b); }
+        .page-header h1 {
+            font-size: 2.2rem; margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* بخش فرهنگ لغت */
+        .glossary-container { max-width: 800px; margin: 40px auto; padding: 0 20px; flex-grow: 1; width: 100%;}
+        
+        .search-wrapper { position: relative; margin-bottom: 30px; }
+        .glossary-search {
+            width: 100%; padding: 18px 20px; border-radius: 12px; border: 2px solid #334155;
+            background-color: var(--bg-card); color: var(--text-main); font-family: inherit; font-size: 1.1rem;
+            outline: none; transition: 0.3s;
+        }
+        .glossary-search:focus { border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(6, 182, 212, 0.2); }
+        
+        .glossary-list { display: flex; flex-direction: column; gap: 15px; }
+        
+        .glossary-item {
+            background-color: var(--bg-card); padding: 20px; border-radius: 12px;
+            border-right: 4px solid var(--neon-blue); transition: 0.3s;
+            display: flex; flex-direction: column; gap: 5px;
+        }
+        .glossary-item:hover { transform: translateX(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        .glossary-item .term { font-size: 1.2rem; font-weight: bold; color: var(--neon-gold); direction: ltr; text-align: right;}
+        .glossary-item .definition { font-size: 0.95rem; color: var(--text-muted); line-height: 1.6; }
+
+        .no-result { text-align: center; color: var(--text-muted); margin-top: 20px; display: none; }
+
+        /* ریسپانسیو موبایل */
+        @media (max-width: 850px) {
+            .navbar { padding: 15px 20px; }
+            .navbar ul { margin-top: 10px; width: 100%; justify-content: center; }
+            .page-header h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo">🎓 آکادمی دیتابیس</a>
+        <ul>
+            <li><a href="index.html">خانه</a></li>
+            <li><a href="library.html">کتابخانه</a></li>
+            <li><a href="sandbox.html">محیط تمرین</a></li>
+            <li><a href="glossary.html" class="active">فرهنگ لغت</a></li>
+        </ul>
+    </nav>
+
+    <header class="page-header">
+        <h1>فرهنگ لغت تخصصی دیتابیس</h1>
+        <p style="color: var(--text-muted);">معنی اصطلاحات را جستجو کن و سریع یاد بگیر.</p>
+    </header>
+
+    <main class="glossary-container">
+        <div class="search-wrapper">
+            <input type="text" id="searchInput" class="glossary-search" placeholder="جستجوی کلمه (مثلاً Primary Key یا Index)...">
+        </div>
+
+        <div class="glossary-list" id="glossaryList">
+            <!-- آیتم ها توسط جاوا اسکریپت اضافه می شوند -->
+        </div>
+        <div class="no-result" id="noResult">کلمه‌ای با این عنوان یافت نشد.</div>
+    </main>
+
+    <script>
+        // داده‌های فرهنگ لغت (آرشیو اطلاعات)
+        const dictionary = [
+            { term: "Database (دیتابیس)", def: "مجموعه‌ای سازمان‌یافته از داده‌ها که به صورت الکترونیکی ذخیره و مدیریت می‌شوند." },
+            { term: "DBMS", def: "سیستم مدیریت پایگاه داده؛ نرم‌افزاری که برای تعامل با دیتابیس استفاده می‌شود (مثل MySQL)." },
+            { term: "Table (جدول)", def: "ساختار اصلی در مدل رابطه‌ای که از سطرها و ستون‌ها تشکیل شده است." },
+            { term: "Record (رکورد)", def: "یک سطر از جدول که نشان‌دهنده اطلاعات یک موجودیت (مثل یک دانش‌آموز) است." },
+            { term: "Field (فیلد)", def: "یک ستون از جدول که ویژگی خاصی از موجودیت را نشان می‌دهد (مثل نام یا سن)." },
+            { term: "Primary Key (کلید اصلی)", def: "فیلدی که برای هر رکورد یکتا و غیرتکراری است (مثل کد ملی)." },
+            { term: "Foreign Key (کلید خارجی)", def: "فیلدی که به کلید اصلی جدول دیگر متصل می‌شود تا ارتباط بین دو جدول برقرار شود." },
+            { term: "SQL", def: "زبان استاندارد پرس‌وجو که برای تعامل با پایگاه‌های داده رابطه‌ای استفاده می‌شود." },
+            { term: "Query (کوئری)", def: "یک درخواست یا دستور برای استخراج، درج یا تغییر داده‌ها در دیتابیس." },
+            { term: "Index (ایندکس)", def: "ساختار داده‌ای برای افزایش سرعت جستجو و بازیابی داده‌ها (مثل فهرست کتاب)." },
+            { term: "Collation", def: "مجموعه نویسه‌ها که نحوه مقایسه و مرتب‌سازی داده‌های متنی را مشخص می‌کند (برای فارسی: utf8_persian_ci)." },
+            { term: "Normalization (نرمال‌سازی)", def: "فرآیند سازماندهی داده‌ها برای کاهش تکرار و جلوگیری از خطاهای آپدیت." },
+            { term: "Import (وارد کردن)", def: "آپلود یک فایل حاوی داده (مثل فایل SQL) به داخل دیتابیس." },
+            { term: "Export (خارج کردن)", def: "دانلود ساختار و داده‌های دیتابیس به صورت یک فایل برای گرفتن نسخه پشتیبان." }
+        ];
+
+        const listContainer = document.getElementById('glossaryList');
+        const searchInput = document.getElementById('searchInput');
+        const noResult = document.getElementById('noResult');
+
+        // تابع نمایش کلمات
+        function renderList(items) {
+            listContainer.innerHTML = '';
+            if(items.length === 0) {
+                noResult.style.display = 'block';
+                return;
+            }
+            noResult.style.display = 'none';
+
+            items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'glossary-item';
+                div.innerHTML = `
+                    <div class="term">${item.term}</div>
+                    <div class="definition">${item.def}</div>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        // نمایش اولیه همه کلمات
+        renderList(dictionary);
+
+        // قابلیت جستجو
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase().trim();
+            const filtered = dictionary.filter(item => 
+                item.term.toLowerCase().includes(searchTerm) || 
+                item.def.toLowerCase().includes(searchTerm)
+            );
+            renderList(filtered);
+        });
+    </script>
+</body>
+</html>

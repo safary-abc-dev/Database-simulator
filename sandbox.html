@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شبیه‌ساز کامل phpMyAdmin | آکادمی دیتابیس</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+    
+    <style>
+        :root {
+            --pm-bg: #f4f4f4; --pm-sidebar: #d0d0d0; --pm-border: #cccccc;
+            --pm-text: #333333; --pm-blue: #4a76a8; --pm-blue-hover: #3b5f8a;
+            --pm-header: #e8e8e8; --pm-success: #5cb85c; --pm-danger: #d9534f;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+        body { background: var(--pm-bg); color: var(--pm-text); height: 100vh; display: flex; flex-direction: column; font-size: 14px; }
+
+        /* هدر */
+        .top-header { background: #fff; border-bottom: 1px solid var(--pm-border); display: flex; justify-content: space-between; align-items: center; padding: 10px 20px; }
+        .top-header .logo { color: var(--pm-blue); font-size: 1.5rem; font-weight: bold; font-family: monospace; direction: ltr;}
+
+        /* چیدمان */
+        .main-layout { display: flex; flex-grow: 1; overflow: hidden; }
+
+        /* سایدبار */
+        .sidebar { width: 260px; background: var(--pm-sidebar); border-left: 1px solid var(--pm-border); display: flex; flex-direction: column; }
+        .sidebar-header { background: #c0c0c0; padding: 10px; font-weight: bold; border-bottom: 1px solid var(--pm-border); display: flex; justify-content: space-between; align-items: center; }
+        .btn-new { background: var(--pm-blue); color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-family: inherit;}
+        .btn-new:hover { background: var(--pm-blue-hover); }
+        
+        .sidebar-content { overflow-y: auto; flex-grow: 1; }
+        .db-list { list-style: none; padding: 10px; }
+        
+        .db-item-wrapper { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+        .db-item { padding: 6px; cursor: pointer; border-radius: 3px; flex-grow: 1; display: flex; align-items: center; gap: 5px; font-weight: bold;}
+        .db-item:hover { background: #e0e0e0; }
+        .db-item.active { background: #b0b0b0; }
+        .btn-del-db { background: transparent; border: none; color: var(--pm-danger); cursor: pointer; padding: 5px; }
+
+        .table-item-wrapper { display: flex; justify-content: space-between; padding: 3px 10px 3px 30px; font-size: 0.9rem; cursor: pointer; }
+        .table-item-wrapper:hover { background: #e0e0e0; text-decoration: underline; }
+        .table-item-name { display: flex; align-items: center; gap: 5px; flex-grow: 1;}
+
+        /* محتوای اصلی */
+        .content { flex-grow: 1; display: flex; flex-direction: column; background: #fff; overflow: hidden; }
+        .tabs { display: flex; background: var(--pm-header); border-bottom: 1px solid var(--pm-border); padding: 0 10px; }
+        .tab { padding: 10px 20px; cursor: pointer; border: 1px solid transparent; border-bottom: none; color: #555; }
+        .tab:hover { background: #f0f0f0; }
+        .tab.active { background: #fff; border-color: var(--pm-border); color: var(--pm-blue); font-weight: bold; margin-bottom: -1px; }
+
+        .tab-content-area { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; }
+        .tab-pane { display: none; flex-grow: 1; flex-direction: column; }
+        .tab-pane.active { display: flex; }
+
+        h3 { margin-bottom: 15px; color: var(--pm-blue); border-bottom: 1px solid var(--pm-border); padding-bottom: 5px; }
+        .help-box { background: #eef7ff; border: 1px solid #bce8f1; color: #31708f; padding: 10px; border-radius: 5px; font-size: 0.9rem; margin-bottom: 15px; }
+        
+        /* فرم‌ها */
+        .form-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .form-table th, .form-table td { padding: 10px; border: 1px solid var(--pm-border); text-align: right; }
+        .form-table th { background: #f9f9f9; width: 20%; }
+        .form-table input, .form-table select { width: 100%; padding: 6px; border: 1px solid #ccc; font-family: inherit;}
+        
+        .btn-action { background: var(--pm-blue); color: white; border: none; padding: 8px 15px; border-radius: 3px; cursor: pointer; font-family: inherit; }
+        .btn-action:hover { background: var(--pm-blue-hover); }
+        .btn-action.green { background: var(--pm-success); }
+        .btn-action.red { background: var(--pm-danger); }
+
+        /* جداول داده */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: right; }
+        .data-table th { background: var(--pm-header); padding: 8px; border: 1px solid var(--pm-border); }
+        .data-table td { padding: 8px; border: 1px solid var(--pm-border); }
+        .data-table tr:nth-child(even) { background: #f9f9f9; }
+        
+        .action-icons { display: flex; gap: 5px; justify-content: center; }
+        .action-icons button { border: none; background: transparent; cursor: pointer; font-size: 1.1rem; }
+        .action-icons .edit { color: #f0ad4e; }
+        .action-icons .delete { color: var(--pm-danger); }
+        .action-icons .drop { color: #d9534f; margin-right: 10px;}
+
+        /* ادیتور */
+        .CodeMirror { height: 300px; border: 1px solid var(--pm-border); font-size: 15px; direction: ltr; }
+
+        /* پیام‌ها */
+        .alert { padding: 15px; margin-bottom: 15px; border-radius: 4px; display: none; font-weight: bold;}
+        .alert-success { background: #dff0d8; color: #3c763d; display: block; }
+        .alert-error { background: #f2dede; color: #a94442; display: block; }
+
+        /* ساختار جدول */
+        .column-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; background: #fff; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .column-row input, .column-row select { padding: 6px; border: 1px solid #ccc; border-radius: 3px; flex: 1; }
+        .column-row label { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; white-space: nowrap;}
+        
+        footer { text-align: center; padding: 10px; font-size: 0.8rem; color: #777; border-top: 1px solid var(--pm-border); background: var(--pm-bg); }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="logo">phpMyAdmin <span style="font-size:0.8rem; color:#999;">(Simulator)</span></div>
+        <div class="server-info">Server: localhost (AlaSQL) | User: root@localhost</div>
+    </header>
+
+    <div class="main-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span>Databases</span>
+                <button class="btn-new" onclick="createDatabase()">+ New</button>
+            </div>
+            <div class="sidebar-content">
+                <ul class="db-list" id="dbList"></ul>
+            </div>
+        </aside>
+
+        <main class="content">
+            <div class="tabs">
+                <div class="tab active" id="tab-sql" onclick="switchTab('sql')">SQL</div>
+                <div class="tab" id="tab-structure" onclick="switchTab('structure')">Structure</div>
+                <div class="tab" id="tab-browse" onclick="switchTab('browse')">Browse</div>
+                <div class="tab" id="tab-insert" onclick="switchTab('insert')">Insert</div>
+            </div>
+
+            <div class="tab-content-area">
+                <div class="alert" id="sysMessage"></div>
+
+                <!-- تب SQL -->
+                <div class="tab-pane active" id="pane-sql">
+                    <h3>Run SQL query on database <span id="currentDbName" style="color:#333;">(None)</span></h3>
+                    <textarea id="sqlEditor">-- Example: CREATE TABLE Students (id INT PRIMARY KEY, name VARCHAR(50));</textarea>
+                    <div style="text-align:right; margin-top:10px;">
+                        <button class="btn-action" onclick="executeSQL()">Go (Execute)</button>
+                    </div>
+                </div>
+
+                <!-- تب Structure -->
+                <div class="tab-pane" id="pane-structure">
+                    <h3>Table structure for <span id="structTableName" style="color:#333;">(No table selected)</span></h3>
+                    
+                    <div id="structContent"></div>
+
+                    <div id="createTableBox" style="display: none; margin-top:20px;">
+                        <h4><i class="fa-solid fa-plus-circle"></i> Create table</h4>
+                        <div class="help-box">کلید اصلی (PK) و کلید خارجی (FK) را می‌توانید به صورت مستقیم انتخاب کنید.</div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <label style="font-weight: bold; margin-left: 10px;">Table Name:</label>
+                            <input type="text" id="newTableName" placeholder="e.g. Students" style="padding: 6px; border:1px solid #ccc; width: 200px;">
+                        </div>
+                        
+                        <div id="columnsWrapper"></div>
+                        
+                        <button class="btn-action" onclick="addColumnInput()" style="background:#5bc0de; margin-bottom:10px;">+ Add Column</button>
+                        <button class="btn-action green" onclick="submitCreateTable()">Create Table</button>
+                    </div>
+                </div>
+
+                <!-- تب Browse -->
+                <div class="tab-pane" id="pane-browse">
+                    <h3>Browsing table <span id="browseTableName" style="color:#333;">(No table selected)</span></h3>
+                    <div id="browseContent" style="overflow-x:auto;"></div>
+                </div>
+
+                <!-- تب Insert -->
+                <div class="tab-pane" id="pane-insert">
+                    <h3>Insert new row into <span id="insertTableName" style="color:#333;">(No table selected)</span></h3>
+                    <div id="insertContent"></div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <footer>طراحی و توسعه: ابوالفضل صفری | هنرستان سامان</footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/sql/sql.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alasql@3.1.0/dist/alasql.min.js"></script>
+
+    <script>
+        // ==========================================
+        // 1. سیستم مدیریت داده‌ها (State Management)
+        // ==========================================
+        var editor = CodeMirror.fromTextArea(document.getElementById("sqlEditor"), {
+            mode: "text/x-sql", lineNumbers: true, theme: "default"
+        });
+
+        let currentDB = null;
+        let currentTable = null;
+        
+        // متادیتا (ساختار جدول‌ها) در اینجا ذخیره می‌شود تا AlaSQL دچار باگ نشود
+        // ساختار: { dbName: { tables: { tableName: { columns: [ {name, type, pk, fk} ] } } } }
+        let metaSchema = JSON.parse(localStorage.getItem('pm_meta_schema')) || {
+            'information_schema': { tables: {} }
+        };
+
+        // بارگذاری داده‌های جداول در AlaSQL از حافظه
+        function loadAlaSQLData() {
+            for (let dbName in metaSchema) {
+                if(dbName === 'information_schema') continue;
+                try {
+                    let savedData = localStorage.getItem('alasql_db_' + dbName);
+                    if (savedData) {
+                        alasql.databases[dbName] = JSON.parse(savedData);
+                    } else {
+                        alasql(`CREATE DATABASE IF NOT EXISTS ${dbName}`);
+                    }
+                } catch(e) { console.log(e); }
+            }
+        }
+        loadAlaSQLData();
+
+        function saveState() {
+            localStorage.setItem('pm_meta_schema', JSON.stringify(metaSchema));
+            if (currentDB && alasql.databases[currentDB]) {
+                try {
+                    localStorage.setItem('alasql_db_' + currentDB, JSON.stringify(alasql.databases[currentDB]));
+                } catch(e) {}
+            }
+            updateSidebar();
+        }
+
+        function showMessage(msg, isError = false) {
+            const el = document.getElementById('sysMessage');
+            el.innerText = msg;
+            el.className = isError ? 'alert alert-error' : 'alert alert-success';
+            setTimeout(() => { el.style.display = 'none'; }, 4000);
+        }
+
+        // ==========================================
+        // 2. ساخت سایدبار (لیست دیتابیس‌ها و جدول‌ها)
+        // ==========================================
+        function updateSidebar() {
+            const list = document.getElementById('dbList');
+            list.innerHTML = '';
+
+            for (let dbName in metaSchema) {
+                if(dbName === 'information_schema') continue;
+
+                let wrapper = document.createElement('div');
+                wrapper.className = 'db-item-wrapper';
+
+                let li = document.createElement('li');
+                li.className = 'db-item ' + (currentDB === dbName ? 'active' : '');
+                li.innerHTML = `<i class="fa-solid fa-database"></i> ${dbName}`;
+                li.onclick = () => selectDatabase(dbName);
+                
+                let delBtn = document.createElement('button');
+                delBtn.className = 'btn-del-db';
+                delBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                delBtn.title = "حذف دیتابیس";
+                delBtn.onclick = (e) => { e.stopPropagation(); deleteDatabase(dbName); };
+
+                wrapper.appendChild(li);
+                wrapper.appendChild(delBtn);
+                list.appendChild(wrapper);
+
+                // اگر دیتابیس فعال است، جدول‌هایش را نشان بده
+                if (currentDB === dbName) {
+                    for (let tblName in metaSchema[dbName].tables) {
+                        let tli = document.createElement('li');
+                        tli.className = 'table-item-wrapper';
+                        tli.innerHTML = `<div class="table-item-name"><i class="fa-solid fa-table"></i> ${tblName}</div>`;
+                        tli.onclick = (e) => { e.stopPropagation(); selectTable(tblName); };
+                        list.appendChild(tli);
+                    }
+                }
+            }
+        }
+
+        // ==========================================
+        // 3. عملیات دیتابیس
+        // ==========================================
+        function createDatabase() {
+            let name = prompt("Enter new database name:");
+            if (!name) return;
+            name = name.replace(/[^a-zA-Z0-9_]/g, '');
+            if (!name) return;
+            if (metaSchema[name]) { showMessage('Database already exists!', true); return; }
+
+            metaSchema[name] = { tables: {} };
+            try { alasql(`CREATE DATABASE IF NOT EXISTS ${name}`); } catch(e){}
+            saveState();
+            showMessage(`Database '${name}' created successfully.`);
+        }
+
+        function deleteDatabase(dbName) {
+            if(!confirm(`Are you sure you want to DELETE database '${dbName}'?`)) return;
+            try { alasql(`DROP DATABASE ${dbName}`); } catch(e) {}
+            delete metaSchema[dbName];
+            localStorage.removeItem('alasql_db_' + dbName);
+            
+            if (currentDB === dbName) {
+                currentDB = null; currentTable = null;
+                document.getElementById('currentDbName').innerText = `(None)`;
+                switchTab('sql');
+            }
+            saveState();
+            showMessage(`Database '${dbName}' deleted.`);
+        }
+
+        function selectDatabase(dbName) {
+            currentDB = dbName;
+            currentTable = null;
+            document.getElementById('currentDbName').innerText = `(${dbName})`;
+            try { alasql(`USE ${dbName}`); } catch(e){}
+            
+            updateSidebar();
+            switchTab('structure');
+            
+            document.getElementById('createTableBox').style.display = 'block';
+            document.getElementById('structContent').innerHTML = '<p style="color:#777;">Select a table to view structure, or use the form below to create a new one.</p>';
+            document.getElementById('newTableName').value = '';
+            document.getElementById('columnsWrapper').innerHTML = '';
+            addColumnInput();
+        }
+
+        function selectTable(tableName) {
+            currentTable = tableName;
+            document.getElementById('structTableName').innerText = `(${tableName})`;
+            document.getElementById('browseTableName').innerText = `(${tableName})`;
+            document.getElementById('insertTableName').innerText = `(${tableName})`;
+            
+            document.getElementById('createTableBox').style.display = 'none';
+            
+            renderTableStructure(tableName);
+            renderTableData(tableName);
+            renderInsertForm(tableName);
+            switchTab('browse');
+        }
+
+        // ==========================================
+        // 4. مدیریت تب‌ها
+        // ==========================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            document.getElementById(`pane-${tabId}`).classList.add('active');
+        }
+
+        // ==========================================
+        // 5. ساخت جدول (با قابلیت کلید خارجی و اصلی)
+        // ==========================================
+        function addColumnInput() {
+            const wrapper = document.getElementById('columnsWrapper');
+            const row = document.createElement('div');
+            row.className = 'column-row';
+            
+            // ساخت لیست کشویی جدول‌های دیگر برای کلید خارجی
+            let fkOptions = '<option value="">-- None --</option>';
+            if (currentDB) {
+                for (let tName in metaSchema[currentDB].tables) {
+                    if (metaSchema[currentDB].tables[tName].columns.length > 0) {
+                        let pkName = metaSchema[currentDB].tables[tName].columns[0].name; // فرض: ستون اول کلید اصلی است
+                        fkOptions += `<option value="${tName}(${pkName})">${tName} (${pkName})</option>`;
+                    }
+                }
+            }
+
+            row.innerHTML = `
+                <input type="text" placeholder="Column Name" class="col-name">
+                <select class="col-type">
+                    <option value="INT">INT</option>
+                    <option value="VARCHAR(50)">VARCHAR</option>
+                    <option value="TEXT">TEXT</option>
+                    <option value="DATE">DATE</option>
+                </select>
+                <label><input type="checkbox" class="col-pk"> Primary Key</label>
+                <select class="col-fk" title="Foreign Key">${fkOptions}</select>
+                <button class="btn-action red" onclick="this.parentElement.remove()"><i class="fa-solid fa-trash"></i></button>
+            `;
+            wrapper.appendChild(row);
+        }
+
+        function submitCreateTable() {
+            const tableName = document.getElementById('newTableName').value.trim();
+            if (!tableName) { showMessage('Please enter a table name.', true); return; }
+
+            const rows = document.querySelectorAll('.column-row');
+            if (rows.length === 0) { showMessage('Please add at least one column.', true); return; }
+
+            let columnsSQL = [];
+            let columnsMeta = [];
+
+            rows.forEach(row => {
+                const colName = row.querySelector('.col-name').value.trim();
+                const colType = row.querySelector('.col-type').value;
+                const isPK = row.querySelector('.col-pk').checked;
+                const fkVal = row.querySelector('.col-fk').value;
+                
+                if (colName) {
+                    let def = `${colName} ${colType}`;
+                    if (isPK) def += ' PRIMARY KEY';
+                    
+                    columnsSQL.push(def);
+                    columnsMeta.push({ name: colName, type: colType, pk: isPK, fk: fkVal });
+                }
+            });
+
+            if (columnsSQL.length === 0) { showMessage('Column names cannot be empty.', true); return; }
+
+            const sql = `CREATE TABLE ${tableName} (${columnsSQL.join(', ')})`;
+            try {
+                alasql(`USE ${currentDB}`);
+                alasql(sql);
+                
+                metaSchema[currentDB].tables[tableName] = { columns: columnsMeta };
+                saveState();
+                
+                showMessage(`Table '${tableName}' created successfully!`);
+                selectTable(tableName);
+            } catch (e) {
+                showMessage("Error creating table: " + e.message, true);
+            }
+        }
+
+        // حذف جدول از تب ساختار
+        function dropTable(tableName) {
+            if(!confirm(`Are you sure you want to drop table '${tableName}'?`)) return;
+            try {
+                alasql(`USE ${currentDB}`);
+                alasql(`DROP TABLE ${tableName}`);
+                delete metaSchema[currentDB].tables[tableName];
+                saveState();
+                showMessage(`Table '${tableName}' dropped.`);
+                selectDatabase(currentDB); // برگشت به حالت اول
+            } catch(e) { showMessage("Drop Error: " + e.message, true); }
+        }
+
+        // ==========================================
+        // 6. اجرای SQL (تب SQL)
+        // ==========================================
+        function executeSQL() {
+            if (!currentDB) { showMessage("Please select a database first.", true); return; }
+            let sql = editor.getValue().trim();
+            if (!sql) return;
+
+            try {
+                alasql(`USE ${currentDB}`);
+                let result = alasql(sql);
+                
+                // سینک کردن متادیتا (اگر کاربر با SQL جدول ساخت)
+                syncMetaFromAlaSQL(currentDB);
+
+                if (Array.isArray(result)) {
+                    renderResultGrid(result);
+                } else {
+                    showMessage("Query executed successfully.");
+                }
+                saveState();
+            } catch (err) {
+                showMessage("SQL Error: " + err.message, true);
+            }
+        }
+
+        function syncMetaFromAlaSQL(dbName) {
+            try {
+                let db = alasql.databases[dbName];
+                if (!db || !db.tables) return;
+                for (let tName in db.tables) {
+                    if (!metaSchema[dbName].tables[tName]) {
+                        // جدول جدید با SQL ساخته شده
+                        let cols = [];
+                        let t = db.tables[tName];
+                        for (let cName in t.columns) {
+                            cols.push({ name: cName, type: t.columns[cName].type || 'VARCHAR(50)', pk: false, fk: '' });
+                        }
+                        metaSchema[dbName].tables[tName] = { columns: cols };
+                    }
+                }
+            } catch(e) {}
+        }
+
+        // ==========================================
+        // 7. نمایش ساختار (Structure)
+        // ==========================================
+        function renderTableStructure(tableName) {
+            let container = document.getElementById('structContent');
+            let cols = metaSchema[currentDB].tables[tableName].columns;
+            
+            if (!cols || cols.length === 0) {
+                container.innerHTML = '<p style="color:red;">Could not load table structure.</p>';
+                return;
+            }
+
+            let html = `<table class="data-table"><thead><tr><th>Field</th><th>Type</th><th>Key</th><th>Action</th></tr></thead><tbody>`;
+            cols.forEach((col, index) => {
+                let keyBadge = '';
+                if (col.pk) keyBadge += '<span style="color:#d9534f; font-weight:bold;">PK</span> ';
+                if (col.fk) keyBadge += `<span style="color:#4a76a8; font-weight:bold;">FK (${col.fk})</span>`;
+                
+                html += `<tr>
+                    <td><b>${col.name}</b></td>
+                    <td>${col.type}</td>
+                    <td>${keyBadge}</td>
+                    <td>
+                        <button class="action-icons drop" onclick="dropTable('${tableName}')" title="حذف جدول"><i class="fa-solid fa-trash-can"></i> Drop Table</button>
+                    </td>
+                </tr>`;
+            });
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+
+        // ==========================================
+        // 8. نمایش داده‌ها و ویرایش/حذف (Browse)
+        // ==========================================
+        function renderTableData(tableName) {
+            let container = document.getElementById('browseContent');
+            try {
+                alasql(`USE ${currentDB}`);
+                let data = alasql(`SELECT * FROM ${tableName}`);
+                if(data.length === 0) { container.innerHTML = '<p style="color:#777;">Table is empty.</p>'; return; }
+
+                let table = document.createElement('table');
+                table.className = 'data-table';
+                let thead = document.createElement('thead');
+                let trHead = document.createElement('tr');
+                
+                for(let key in data[0]) {
+                    let th = document.createElement('th'); th.innerText = key; trHead.appendChild(th);
+                }
+                trHead.innerHTML += '<th style="text-align:center;">Action</th>'; 
+                thead.appendChild(trHead); table.appendChild(thead);
+
+                let tbody = document.createElement('tbody');
+                data.forEach((row, index) => {
+                    let tr = document.createElement('tr');
+                    for(let key in row) {
+                        let td = document.createElement('td'); td.innerText = row[key]; tr.appendChild(td);
+                    }
+                    
+                    let pkName = metaSchema[currentDB].tables[tableName].columns.find(c => c.pk)?.name || Object.keys(row)[0];
+                    let pkVal = row[pkName];
+
+                    let actionTd = document.createElement('td');
+                    actionTd.className = 'action-icons';
+                    actionTd.innerHTML = `
+                        <button class="edit" onclick="editRow('${tableName}', '${pkName}', '${pkVal}', '${JSON.stringify(row).replace(/'/g, "\\'")}')" title="ویرایش"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button class="delete" onclick="deleteRow('${tableName}', '${pkName}', '${pkVal}')" title="حذف"><i class="fa-solid fa-trash"></i></button>
+                    `;
+                    tr.appendChild(actionTd);
+                    tbody.appendChild(tr);
+                });
+                table.appendChild(tbody);
+                container.innerHTML = ''; container.appendChild(table);
+            } catch(e) { console.log(e); }
+        }
+
+        function deleteRow(tableName, pkName, pkVal) {
+            if(!confirm("Delete this row?")) return;
+            try {
+                alasql(`USE ${currentDB}`);
+                alasql(`DELETE FROM ${tableName} WHERE ${pkName} = '${pkVal}'`);
+                showMessage("Row deleted.");
+                saveState();
+                renderTableData(tableName);
+            } catch(e) { showMessage("Delete Error: " + e.message, true); }
+        }
+
+        function editRow(tableName, pkName, pkVal, rowDataStr) {
+            let rowData = JSON.parse(rowDataStr);
+            let newValue = prompt(`Enter new value for '${pkName}':`, rowData[pkName]);
+
+            if (newValue !== null && newValue !== rowData[pkName]) {
+                try {
+                    alasql(`USE ${currentDB}`);
+                    // بررسی نوع داده برای کوتیشن
+                    let isNum = metaSchema[currentDB].tables[tableName].columns.find(c => c.name === pkName)?.type.includes('INT');
+                    let valStr = isNum ? newValue : `'${newValue}'`;
+
+                    alasql(`UPDATE ${tableName} SET ${pkName} = ${valStr} WHERE ${pkName} = '${rowData[pkName]}'`);
+                    showMessage("Row updated.");
+                    saveState();
+                    renderTableData(tableName);
+                } catch(e) { showMessage("Update Error: " + e.message, true); }
+            }
+        }
+
+        // ==========================================
+        // 9. فرم درج داده (Insert)
+        // ==========================================
+        function renderInsertForm(tableName) {
+            let container = document.getElementById('insertContent');
+            let cols = metaSchema[currentDB].tables[tableName].columns;
+            
+            if (!cols || cols.length === 0) return;
+
+            let html = `<table class="form-table"><tbody>`;
+            cols.forEach(col => {
+                html += `<tr><th>${col.name} <span style="font-size:0.8rem; color:#777;">(${col.type})</span></th><td><input type="text" id="insert_${col.name}" ${col.pk ? 'placeholder="Primary Key"' : ''}></td></tr>`;
+            });
+            html += `</tbody></table><button class="btn-action green" onclick="insertData('${tableName}')">Go (Insert)</button>`;
+            container.innerHTML = html;
+        }
+
+        function insertData(tableName) {
+            try {
+                alasql(`USE ${currentDB}`);
+                let cols = metaSchema[currentDB].tables[tableName].columns;
+                let colNames = []; let vals = [];
+
+                cols.forEach(col => {
+                    let inputEl = document.getElementById(`insert_${col.name}`);
+                    let val = inputEl ? inputEl.value.trim() : "";
+                    
+                    if (val !== "") {
+                        colNames.push(col.name);
+                        if (col.type.includes('INT')) {
+                            vals.push(val);
+                        } else {
+                            vals.push(`'${val}'`);
+                        }
+                    }
+                });
+
+                if (colNames.length === 0) { showMessage("Please fill at least one field.", true); return; }
+
+                let query = `INSERT INTO ${tableName} (${colNames.join(',')}) VALUES (${vals.join(',')})`;
+                alasql(query);
+                
+                showMessage("Row inserted successfully!");
+                saveState();
+                renderTableData(tableName);
+                renderInsertForm(tableName); 
+            } catch(e) { 
+                showMessage("Insert Error: " + e.message, true); 
+            }
+        }
+
+        // ==========================================
+        // 10. نمایش نتیجه در تب SQL
+        // ==========================================
+        function renderResultGrid(data) {
+            let container = document.getElementById('pane-sql');
+            let oldGrid = document.getElementById('sql-query-result');
+            if(oldGrid) oldGrid.remove();
+
+            if(data.length === 0) { showMessage("Empty set (0 rows)."); return; }
+
+            let table = document.createElement('table');
+            table.className = 'data-table'; table.id = 'sql-query-result'; table.style.marginTop = '20px';
+
+            let thead = document.createElement('thead');
+            let trHead = document.createElement('tr');
+            for(let key in data[0]) {
+                let th = document.createElement('th'); th.innerText = key; trHead.appendChild(th);
+            }
+            thead.appendChild(trHead); table.appendChild(thead);
+
+            let tbody = document.createElement('tbody');
+            data.forEach(row => {
+                let tr = document.createElement('tr');
+                for(let key in row) {
+                    let td = document.createElement('td'); td.innerText = row[key]; tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            container.appendChild(table);
+            showMessage(`Showing rows 0 - ${data.length-1} (${data.length} total)`);
+        }
+
+        // شروع
+        updateSidebar();
+
+    </script>
+</body>
+</html>

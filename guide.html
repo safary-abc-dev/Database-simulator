@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>راهنمای استفاده از شبیه‌ساز | آکادمی دیتابیس</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0f172a; --bg-card: #1e293b; --text-main: #f8fafc;
+            --text-muted: #94a3b8; --neon-blue: #06b6d4; --neon-gold: #fbbf24; --neon-green: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Vazirmatn', sans-serif; background-color: var(--bg-dark); color: var(--text-main); line-height: 1.8; }
+
+        /* منوی بالا */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 40px; background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .navbar .logo { font-size: 1.5rem; font-weight: 800; color: var(--neon-blue); text-decoration: none; }
+        .navbar ul { display: flex; list-style: none; gap: 20px; }
+        .navbar a { color: var(--text-muted); text-decoration: none; transition: 0.3s; }
+        .navbar a:hover, .navbar a.active { color: var(--neon-blue); }
+
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        .page-title { text-align: center; font-size: 2rem; color: var(--neon-gold); margin-bottom: 40px; }
+
+        .step-card {
+            background: var(--bg-card); border-radius: 16px; padding: 30px;
+            margin-bottom: 30px; border-right: 5px solid var(--neon-blue);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2); position: relative;
+        }
+        .step-number {
+            position: absolute; top: -15px; right: 20px; background: var(--neon-blue);
+            color: #000; width: 35px; height: 35px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 1.2rem; box-shadow: 0 0 10px var(--neon-blue);
+        }
+        .step-card h2 { color: var(--neon-blue); margin-bottom: 15px; font-size: 1.4rem; }
+        .step-card p { color: var(--text-muted); margin-bottom: 15px; }
+        .step-card ul { color: var(--text-muted); padding-right: 20px; margin-bottom: 15px; }
+        .step-card code { background: #000; padding: 3px 8px; border-radius: 4px; color: var(--neon-green); font-family: monospace; direction: ltr; display: inline-block; }
+
+        .highlight { color: var(--neon-gold); font-weight: bold; }
+
+        footer { text-align: center; padding: 20px; background: #0f172a; color: var(--text-muted); border-top: 1px solid #1e293b; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">🎓 آکادمی دیتابیس</a>
+        <ul>
+            <li><a href="index.html">خانه</a></li>
+            <li><a href="library.html">کتابخانه</a></li>
+            <li><a href="sandbox.html">محیط تمرین</a></li>
+            <li><a href="quiz.html">آزمون</a></li>
+            <li><a href="guide.html" class="active">راهنما</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h1 class="page-title">راهنمای گام‌به‌گام شبیه‌ساز</h1>
+
+        <div class="step-card">
+            <div class="step-number">۱</div>
+            <h2>ساخت دیتابیس (Database)</h2>
+            <p>هر اطلاعاتی که می‌خواهی ذخیره کنی، باید درون یک «دیتابیس» باشد. در محیط شبیه‌ساز، دیتابیس مثل یک پوشه بزرگ است که جدول‌ها را در خود نگه می‌دارد.</p>
+            <ul>
+                <li>در سایدبار سمت راست، روی دکمه <code>+ New</code> کلیک کن.</li>
+                <li>یک نام انگلیسی برای دیتابیس خود انتخاب کن (مثلاً <span class="highlight">SchoolDB</span>).</li>
+                <li><strong>مهم:</strong> بعد از ساخت، حتماً روی اسم دیتابیس در سایدبار کلیک کن تا فعال (رنگ آن تغییر کند) شود.</li>
+            </ul>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">۲</div>
+            <h2>ساخت جدول (Create Table)</h2>
+            <p>در تب <strong>Structure</strong>، می‌توانی بدون کدنویسی، جدول خود را بسازی.</p>
+            <ul>
+                <li>در کادر پایین صفحه، نام جدول را وارد کن (مثلاً <span class="highlight">Students</span>).</li>
+                <li>با کلیک روی <code>+ Add Column</code>، ستون‌های جدول را تعریف کن (نام ستون و نوع داده).</li>
+                <li>اگر ستون شناسه منحصر‌به‌فرد است، تیک <strong>Primary Key</strong> را بزن.</li>
+                <li>روی دکمه <span class="highlight">Create Table</span> کلیک کن.</li>
+            </ul>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">۳</div>
+            <h2>درج داده (Insert)</h2>
+            <p>حالا که جدول خالی است، باید داده وارد کنی. می‌توانی از فرم گرافیکی یا کد استفاده کنی.</p>
+            <ul>
+                <li>روی جدول خود در سایدبار کلیک کن.</li>
+                <li>به تب <strong>Insert</strong> برو و فرم را پر کن و روی <code>Go (Insert)</code> کلیک کن.</li>
+                <li>یا در تب <strong>SQL</strong> این دستور را بنویس: <code>INSERT INTO Students (id, name) VALUES (1, 'Ali');</code></li>
+            </ul>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">۴</div>
+            <h2>ویرایش، حذف و مشاهده (Browse)</h2>
+            <p>برای مشاهده داده‌ها و ویرایش آن‌ها به تب <strong>Browse</strong> برو.</p>
+            <ul>
+                <li>آیکون <i class="fa-solid fa-pen-to-square" style="color:var(--neon-gold);"></i> برای ویرایش است.</li>
+                <li>آیکون <i class="fa-solid fa-trash" style="color:red;"></i> برای حذف ردیف است.</li>
+                <li>برای حذف کل جدول، به تب <strong>Structure</strong> برو و روی دکمه قرمز Drop Table کلیک کن.</li>
+            </ul>
+        </div>
+
+        <div class="step-card" style="border-right-color: var(--neon-green);">
+            <div class="step-number" style="background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green);">۵</div>
+            <h2>اجرای کدهای SQL (تب SQL)</h2>
+            <p>اینجا محل قدرت واقعی توست! با زبان SQL می‌توانی هر دستوری بنویسی:</p>
+            <ul>
+                <li>مشاهده داده‌ها: <code>SELECT * FROM Students;</code></li>
+                <li>مشاهده داده‌های با شرط: <code>SELECT * FROM Students WHERE age > 18;</code></li>
+                <li>ساخت جدول جدید: <code>CREATE TABLE Teachers (id INT, name VARCHAR(50));</code></li>
+            </ul>
+        </div>
+
+    </div>
+
+    <footer>طراحی و توسعه: ابوالفضل صفری | هنرستان سامان</footer>
+
+</body>
+</html>

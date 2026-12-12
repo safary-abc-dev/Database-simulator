@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کتابخانه جامع | آکادمی دیتابیس</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        :root {
+            --bg-dark: #0f172a; --bg-card: #1e293b; --text-main: #f8fafc;
+            --text-muted: #94a3b8; --neon-blue: #06b6d4; --neon-gold: #fbbf24; --neon-green: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Vazirmatn', sans-serif; background-color: var(--bg-dark); color: var(--text-main); line-height: 1.8; }
+
+        /* منوی بالا */
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 40px; background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .navbar .logo { font-size: 1.5rem; font-weight: 800; color: var(--neon-blue); text-decoration: none; }
+        .navbar ul { display: flex; list-style: none; gap: 20px; }
+        .navbar a { color: var(--text-muted); text-decoration: none; transition: 0.3s; }
+        .navbar a:hover, .navbar a.active { color: var(--neon-blue); }
+
+        /* بنر هدر */
+        .hero-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            padding: 60px 20px; text-align: center; border-bottom: 1px solid rgba(6, 182, 212, 0.2);
+        }
+        .hero-banner h1 {
+            font-size: 2.2rem; margin-bottom: 10px;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* بدنه اصلی */
+        .main-container { display: flex; max-width: 1300px; margin: 40px auto; padding: 0 20px; gap: 40px; }
+        
+        /* سایدبار */
+        .sidebar { width: 280px; flex-shrink: 0; position: sticky; top: 100px; height: max-content; }
+        .sidebar-title { font-size: 1.2rem; color: var(--neon-gold); margin-bottom: 20px; border-bottom: 1px solid var(--bg-card); padding-bottom: 10px;}
+        .chapter-title { font-size: 0.95rem; color: var(--neon-blue); margin: 20px 0 10px 0; font-weight: bold; }
+        .sidebar ul { list-style: none; padding: 0; }
+        .sidebar a { color: var(--text-muted); text-decoration: none; display: block; padding: 8px 12px; border-radius: 8px; transition: 0.3s; font-size: 0.9rem; border-right: 3px solid transparent; }
+        .sidebar a:hover { background-color: var(--bg-card); color: var(--text-main); border-right-color: var(--neon-blue); }
+
+        /* محتوای متنی */
+        .content { flex-grow: 1; }
+        .chapter-section { margin-bottom: 60px; }
+        .chapter-header { background-color: var(--bg-card); padding: 20px 30px; border-radius: 12px; border-right: 5px solid var(--neon-blue); margin-bottom: 30px; }
+        .content-section { background-color: var(--bg-card); padding: 30px; border-radius: 16px; margin-bottom: 30px; border: 1px solid rgba(255,255,255,0.05); }
+        .content-section h3 { color: var(--neon-gold); margin-bottom: 15px; font-size: 1.4rem; }
+        .content-section p { color: var(--text-muted); margin-bottom: 15px; text-align: justify; }
+        
+        .styled-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.95rem; }
+        .styled-table th, .styled-table td { padding: 12px 15px; border: 1px solid var(--bg-dark); text-align: right; }
+        .styled-table th { background-color: #111827; color: var(--neon-blue); }
+        .styled-table tr:nth-child(even) { background-color: rgba(255,255,255,0.02); }
+        .code-block { background-color: #000; padding: 15px; border-radius: 8px; direction: ltr; text-align: left; font-family: monospace; color: #10b981; margin-bottom: 15px; }
+
+        /* نمودارهای CSS */
+        .diagram-container { display: flex; justify-content: center; align-items: center; gap: 20px; margin: 30px 0; flex-wrap: wrap; }
+        .db-box { background: #0f172a; border: 2px solid var(--neon-blue); padding: 15px; border-radius: 8px; text-align: center; min-width: 180px; }
+        .db-box h4 { color: var(--neon-blue); margin-bottom: 10px; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        .db-row { font-size: 0.85rem; color: var(--text-muted); padding: 3px 0; }
+        .db-row.pk { color: var(--neon-gold); font-weight: bold; }
+        .db-row.fk { color: var(--neon-green); font-weight: bold; }
+
+        .er-relation { background: #1e293b; border: 2px dashed var(--neon-gold); color: var(--neon-gold); padding: 10px; transform: rotate(45deg); width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; margin: 0 30px; border-radius: 8px; }
+        .er-relation span { transform: rotate(-45deg); font-size: 0.8rem; font-weight: bold; }
+        .er-line { width: 40px; height: 2px; background: var(--text-muted); }
+
+        footer { text-align: center; padding: 20px; background: #0f172a; color: var(--text-muted); border-top: 1px solid #1e293b; margin-top: 50px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo">🎓 آکادمی دیتابیس</a>
+        <ul>
+            <li><a href="index.html">خانه</a></li>
+            <li><a href="library.html" class="active">کتابخانه</a></li>
+            <li><a href="sandbox.html">محیط تمرین</a></li>
+            <li><a href="quiz.html">آزمون</a></li>
+            <li><a href="guide.html">راهنما</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero-banner">
+        <h1>مرجع کامل و قدم‌به‌قدم پایگاه داده</h1>
+        <p style="color: #cbd5e1;">همه چیز درباره دنیای داده‌ها، از مبانی تا دستورات پیشرفته با نمودارهای تصویری.</p>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="sidebar-title">سرفصل‌های آموزشی</div>
+            <div class="chapter-title">فصل اول: مبانی</div>
+            <ul>
+                <li><a href="#dbms">سیستم مدیریت پایگاه داده (DBMS)</a></li>
+                <li><a href="#sql-vs-nosql">تفاوت SQL و NoSQL</a></li>
+                <li><a href="#mysql">آشنایی با MySQL</a></li>
+            </ul>
+            <div class="chapter-title">فصل دوم: ساختار جداول</div>
+            <ul>
+                <li><a href="#keys">کلید اصلی و کلید خارجی</a></li>
+                <li><a href="#relations">انواع ارتباط</a></li>
+                <li><a href="#dml">دستورات DML</a></li>
+            </ul>
+            <div class="chapter-title">فصل سوم: پیشرفته</div>
+            <ul>
+                <li><a href="#sql-commands">دستورات مهم SQL</a></li>
+            </ul>
+        </aside>
+
+        <main class="content">
+            <!-- فصل ۱ -->
+            <div id="chapter1" class="chapter-section">
+                <div class="chapter-header"><h2>فصل اول: مبانی و مفاهیم پایگاه داده</h2></div>
+                
+                <section id="dbms" class="content-section">
+                    <h3>سیستم مدیریت پایگاه داده (DBMS) چیست؟</h3>
+                    <p>پایگاه داده به تنهایی فقط یک سری فایل روی کامپیوتر است. برای اینکه بتوانیم با این فایل‌ها کار کنیم، جستجو کنیم یا تغییر دهیم، به یک واسط نرم‌افزاری نیاز داریم که به آن DBMS می‌گویند. DBMS مثل یک لایه امنیتی بین کاربر و داده‌ها قرار می‌گیرد تا از دسترسی‌های غیرمجاز جلوگیری کند و عملیات را مدیریت کند.</p>
+                </section>
+
+                <section id="sql-vs-nosql" class="content-section">
+                    <h3>تفاوت SQL و NoSQL</h3>
+                    <p><strong>۱. پایگاه داده SQL (رابطه‌ای):</strong> داده‌ها در جدول‌هایی با سطر و ستون ذخیره می‌شوند و بین این جدول‌ها ارتباط تعریف می‌شود (مثل MySQL).</p>
+                    <p><strong>۲. پایگاه داده NoSQL (غیر رابطه‌ای):</strong> داده‌ها در ساختارهای منعطف‌تر مثل اسناد ذخیره می‌شوند. شرکت‌های بزرگی مثل آمازون و گوگل که با حجم انبوهی از داده‌ها سروکار دارند، از این مدل استفاده می‌کنند.</p>
+                </section>
+
+                <section id="mysql" class="content-section">
+                    <h3>آشنایی با MySQL</h3>
+                    <p>MySQL یک DBMS متن‌باز و رایگان است. معماری آن کلاینت-سرور است و از زبان SQL برای تعامل استفاده می‌کند.</p>
+                </section>
+            </div>
+
+            <!-- فصل ۲ -->
+            <div id="chapter2" class="chapter-section">
+                <div class="chapter-header"><h2>فصل دوم: ساختار جداول و روابط</h2></div>
+                
+                <section id="keys" class="content-section">
+                    <h3>کلید اصلی (Primary Key) و کلید خارجی (Foreign Key)</h3>
+                    <p><strong>کلید اصلی:</strong> فیلدی است که برای هر رکورد یکتا و غیرتکرارپذیر است (مثل کد ملی).</p>
+                    <p><strong>کلید خارجی:</strong> فیلدی که به کلید اصلی جدول دیگر اشاره می‌کند و باعث اتصال دو جدول می‌شود.</p>
+                </section>
+
+                <section id="relations" class="content-section">
+                    <h3>انواع ارتباط در مدل رابطه‌ای</h3>
+                    
+                    <p><strong>۱. ارتباط یک‌به‌یک (1:1):</strong> مثل مدرسه و مدیر.</p>
+                    <p><strong>۲. ارتباط یک‌به‌چند (1:N):</strong> یک مدرسه چند معلم دارد. کلید خارجی به جدول معلم‌ها (سمت N) اضافه می‌شود.</p>
+                    
+                    <div class="diagram-container">
+                        <!-- نمودار ارتباط یک به چند -->
+                        <div class="db-box">
+                            <h4>مدرسه (School)</h4>
+                            <div class="db-row pk">School_ID (PK)</div>
+                            <div class="db-row">Name</div>
+                        </div>
+                        <div class="er-line"></div>
+                        <div class="er-relation"><span>1:N</span></div>
+                        <div class="er-line"></div>
+                        <div class="db-box">
+                            <h4>معلم (Teacher)</h4>
+                            <div class="db-row pk">Teacher_ID (PK)</div>
+                            <div class="db-row fk">School_ID (FK)</div>
+                            <div class="db-row">Name</div>
+                        </div>
+                    </div>
+
+                    <p><strong>۳. ارتباط چند‌به‌چند (N:N):</strong> مثل دانش‌آموزان و درس‌ها. نیاز به یک جدول واسط دارد.</p>
+                    
+                    <div class="diagram-container">
+                        <!-- نمودار ارتباط چند به چند -->
+                        <div class="db-box">
+                            <h4>دانش‌آموز</h4>
+                            <div class="db-row pk">Student_ID (PK)</div>
+                            <div class="db-row">Name</div>
+                        </div>
+                        <div class="er-line"></div>
+                        <div class="db-box" style="border-color: var(--neon-gold);">
+                            <h4>ثبت‌نام (واسط)</h4>
+                            <div class="db-row fk">Student_ID (FK)</div>
+                            <div class="db-row fk">Course_ID (FK)</div>
+                        </div>
+                        <div class="er-line"></div>
+                        <div class="db-box">
+                            <h4>درس</h4>
+                            <div class="db-row pk">Course_ID (PK)</div>
+                            <div class="db-row">Title</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="dml" class="content-section">
+                    <h3>دستورات DML</h3>
+                    <p>دستوراتی برای دستکاری داده‌ها:</p>
+                    <div class="code-block">
+INSERT INTO Students (id, name) VALUES (1, 'Ali');<br>
+UPDATE Students SET name = 'Reza' WHERE id = 1;<br>
+DELETE FROM Students WHERE id = 1;
+                    </div>
+                </section>
+            </div>
+
+            <!-- فصل ۳ -->
+            <div id="chapter3" class="chapter-section">
+                <div class="chapter-header"><h2>فصل سوم: دستورات مهم SQL</h2></div>
+                
+                <section id="sql-commands" class="content-section">
+                    <h3>خلاصه دستورات کاربردی</h3>
+                    <table class="styled-table">
+                        <tr><th>دستور</th><th>کاربرد</th><th>مثال</th></tr>
+                        <tr><td>CREATE DATABASE</td><td>ساخت دیتابیس جدید</td><td><code>CREATE DATABASE SchoolDB;</code></td></tr>
+                        <tr><td>CREATE TABLE</td><td>ساخت جدول</td><td><code>CREATE TABLE Students (id INT, name VARCHAR(50));</code></td></tr>
+                        <tr><td>DROP TABLE</td><td>حذف کل جدول</td><td><code>DROP TABLE Students;</code></td></tr>
+                        <tr><td>ALTER TABLE</td><td>تغییر ساختار جدول</td><td><code>ALTER TABLE Students ADD age INT;</code></td></tr>
+                        <tr><td>SELECT</td><td>گرفتن خروجی</td><td><code>SELECT * FROM Students;</code></td></tr>
+                        <tr><td>INSERT</td><td>افزودن رکورد</td><td><code>INSERT INTO Students VALUES (1, 'Ali');</code></td></tr>
+                        <tr><td>UPDATE</td><td>ویرایش رکورد</td><td><code>UPDATE Students SET name='Reza' WHERE id=1;</code></td></tr>
+                        <tr><td>DELETE</td><td>حذف رکورد</td><td><code>DELETE FROM Students WHERE id=1;</code></td></tr>
+                    </table>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <footer>طراحی و توسعه: ابوالفضل صفری | هنرستان سامان</footer>
+
+</body>
+</html>
